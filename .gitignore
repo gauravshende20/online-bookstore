@@ -1,0 +1,10 @@
+.idea/
+.vscode/
+target/
+*.iml
+.mvn/wrapper/maven-wrapper.jar
+.DS_Store
+docker/mysql-data/
+docker/kafka-data/
+logs/
+

@@ -1,0 +1,98 @@
+spring:
+  application:
+    name: bookstore-backend
+  profiles:
+    active: dev
+  jackson:
+    default-property-inclusion: non_null
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+server:
+  port: 8080
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when_authorized
+  info:
+    env:
+      enabled: true
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=}
+    expiration-millis: 3600000
+  file-storage:
+    upload-dir: ${FILE_UPLOAD_PATH:C:/bookstore/uploads}
+  kafka:
+    consumer-group-id: ${KAFKA_CONSUMER_GROUP_ID:bookstore-backend}
+    retry-attempts: 3
+    retry-backoff-millis: 1000
+    topics:
+      order-created: ${KAFKA_TOPIC_ORDER_CREATED:order-created}
+      order-updated: ${KAFKA_TOPIC_ORDER_UPDATED:order-updated}
+      email-notification: ${KAFKA_TOPIC_EMAIL_NOTIFICATION:email-notification}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+info:
+  app:
+    name: Online Bookstore Backend
+    description: Spring Boot backend for bookstore platform
+    version: 0.0.1-SNAPSHOT
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:bookstore}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+    show-sql: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    listener:
+      missing-topics-fatal: false
+      ack-mode: record
+    producer:
+      acks: all
+      retries: 10
+      properties:
+        enable.idempotence: true
+        delivery.timeout.ms: 120000
+        request.timeout.ms: 30000
+        max.in.flight.requests.per.connection: 5
+        spring.json.add.type.headers: false
+    consumer:
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+      properties:
+        spring.json.trusted.packages: com.gaurav.bookstore.event
+
+logging:
+  level:
+    com.gaurav.bookstore: INFO
+    org.springframework.security: INFO
+    org.springframework.kafka: INFO
